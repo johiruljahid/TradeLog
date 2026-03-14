@@ -13,8 +13,13 @@ export default function Login() {
     const provider = new GoogleAuthProvider();
     try {
       await signInWithPopup(auth, provider);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Login failed:", error);
+      if (error.code === 'auth/unauthorized-domain') {
+        alert('এই ডোমেইনটি (tradelogbd.vercel.app) Firebase-এ অনুমোদিত নয়। অনুগ্রহ করে Firebase Console-এ এটি অ্যাড করুন।');
+      } else {
+        alert('লগইন ব্যর্থ হয়েছে: ' + error.message);
+      }
     }
   };
 

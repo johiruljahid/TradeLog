@@ -1,0 +1,152 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and trading settings",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "currentBalance": { "type": "number" },
+        "dailyProfitTargetPercent": { "type": "number" },
+        "dailyMaxLossAmount": { "type": "number" },
+        "disciplineScore": { "type": "number" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "subscriptionExpiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "A payment request for subscription",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userName": { "type": "string" },
+        "amount": { "type": "number" },
+        "trxId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "approvedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "amount", "trxId", "status", "createdAt"]
+    },
+    "Trade": {
+      "title": "Trade",
+      "description": "A single trade log entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "pair": { "type": "string" },
+        "type": { "type": "string", "enum": ["Buy", "Sell"] },
+        "balanceBefore": { "type": "number" },
+        "amount": { "type": "number" },
+        "targetProfit": { "type": "number" },
+        "stopLoss": { "type": "number" },
+        "result": { "type": "string", "enum": ["Win", "Loss", "Breakeven"] },
+        "strategy": { "type": "string" },
+        "confirmationCandle": { "type": "string" },
+        "timeframe": { "type": "string" },
+        "entryReason": { "type": "string" },
+        "exitReason": { "type": "string" },
+        "emotion": { "type": "string", "enum": ["Confident", "Fear", "FOMO", "Revenge", "Neutral"] },
+        "rating": { "type": "integer" },
+        "notes": { "type": "string" },
+        "entryScreenshotUrl": { "type": "string" },
+        "exitScreenshotUrl": { "type": "string" },
+        "netProfitLoss": { "type": "number" },
+        "balanceAfter": { "type": "number" }
+      },
+      "required": ["userId", "date", "pair", "type", "result"]
+    },
+    "CompoundingPlan": {
+      "title": "Compounding Plan",
+      "description": "A compounding growth plan",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "startingBalance": { "type": "number" },
+        "dailyTargetPercent": { "type": "number" },
+        "totalDays": { "type": "integer" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "currentStreak": { "type": "integer" },
+        "bestStreak": { "type": "integer" }
+      },
+      "required": ["userId", "startingBalance", "dailyTargetPercent", "totalDays"]
+    },
+    "CompoundingDay": {
+      "title": "Compounding Day",
+      "description": "A single day tracking in a compounding plan",
+      "type": "object",
+      "properties": {
+        "planId": { "type": "string" },
+        "dayNumber": { "type": "integer" },
+        "targetBalance": { "type": "number" },
+        "status": { "type": "string", "enum": ["Done", "Failed", "Pending"] },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["planId", "dayNumber", "targetBalance", "status"]
+    },
+    "TradingRule": {
+      "title": "Trading Rule",
+      "description": "A custom trading rule for discipline",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "text": { "type": "string" },
+        "category": { "type": "string", "enum": ["Risk", "Psychology", "Technical", "General"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "text", "category", "isActive", "createdAt"]
+    },
+    "Strategy": {
+      "title": "Strategy",
+      "description": "A trading strategy with checklist",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "screenshotUrl": { "type": "string" },
+        "rules": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents"
+    },
+    "/users/{userId}/trades/{tradeId}": {
+      "schema": "Trade",
+      "description": "User trade history"
+    },
+    "/users/{userId}/compoundingPlans/{planId}": {
+      "schema": "CompoundingPlan",
+      "description": "User compounding plans"
+    },
+    "/users/{userId}/compoundingPlans/{planId}/days/{dayId}": {
+      "schema": "CompoundingDay",
+      "description": "Days within a compounding plan"
+    },
+    "/users/{userId}/rules/{ruleId}": {
+      "schema": "TradingRule",
+      "description": "User custom trading rules"
+    },
+    "/users/{userId}/strategies/{strategyId}": {
+      "schema": "Strategy",
+      "description": "User trading strategies"
+    },
+    "/payments/{paymentId}": {
+      "schema": "Payment",
+      "description": "Global payments collection for admin review"
+    }
+  }
+}
